@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoDrive — Sustainable Mobility</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<div class="glow-orb orb1"></div>
+<div class="glow-orb orb2"></div>
+<div class="glow-orb orb3"></div>
+
+<canvas id="canvas-bg"></canvas>
+
+<nav>
+  <div class="logo">Eco<span>Drive</span></div>
+  <ul>
+    <li><a href="#fleet">Fleet</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#impact">Impact</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+  </ul>
+  <button class="nav-btn">Rent Now →</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <h1 class="fade-up delay-2">
+    RIDE <span class="accent">GREEN.</span>
+    MOVE SMART.
+  </h1>
+  <p class="hero-sub fade-up delay-3">
+    Electric vehicles for every journey. Zero emissions, zero fuel costs, 100% freedom. Cars & e-bikes available in Lahore, Karachi & Islamabad.
+  </p>
+  <div class="hero-actions fade-up delay-4">
+    <button class="btn-primary">Book a Ride →</button>
+    <button class="btn-outline">Explore Fleet</button>
+  </div>
+  <div class="hero-stats fade-up delay-5">
+    <div class="stat-item">
+      <span class="stat-num" data-target="3200">0</span>
+      <span class="stat-label">Active Riders</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" data-target="98">0</span>
+      <span class="stat-label">CO₂ Tons Saved/mo</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" data-target="4">0</span>
+      <span class="stat-label">Rs/km vs Rs.18 Petrol</span>
+    </div>
+  </div>
+  
+</section>
+
+<!-- Vehicle 3D Canvas -->
+<div class="vehicle-scene">
+  <canvas id="vehicle-canvas"></canvas>
+</div>
+
+<!-- FLEET -->
+<section class="fleet" id="fleet">
+  <h2 class="section-title">CHOOSE YOUR <span class="g">VEHICLE</span></h2>
+  <div class="fleet-grid">
+    <!-- E-Bike -->
+    <div class="fleet-card">
+      <div class="card-canvas-wrap">
+        <canvas class="card-canvas" id="bike-canvas"></canvas>
+      </div>
+      <div class="card-tag">Electric Bike</div>
+      <div class="card-name">EcoBike Pro</div>
+      <div class="card-desc">1500W motor, 60km range, IoT smart lock. Perfect for campus & city commutes.</div>
+      <div class="card-specs">
+        <div class="spec"><span class="spec-val">60km</span><span class="spec-key">Range</span></div>
+        <div class="spec"><span class="spec-val">60km/h</span><span class="spec-key">Top Speed</span></div>
+        <div class="spec"><span class="spec-val">∞</span><span class="spec-key">Swaps</span></div>
+      </div>
+      <div class="card-price">
+        <span class="price-val">Rs.6,999</span>
+        <span class="price-period">/month</span>
+      </div>
+      <button class="card-btn">Rent E-Bike →</button>
+    </div>
+    <!-- EV Car -->
+    <div class="fleet-card" style="border-color: rgba(26,255,140,0.25);">
+      <div class="card-canvas-wrap">
+        <canvas class="card-canvas" id="car-canvas"></canvas>
+      </div>
+      <div class="card-tag" style="color: var(--green);">⭐ Most Popular</div>
+      <div class="card-name">EcoCar City</div>
+      <div class="card-desc">Premium EV sedan for rides, deliveries & corporate fleets. GPS tracked, zero emission.</div>
+      <div class="card-specs">
+        <div class="spec"><span class="spec-val">320km</span><span class="spec-key">Range</span></div>
+        <div class="spec"><span class="spec-val">150km/h</span><span class="spec-key">Top Speed</span></div>
+        <div class="spec"><span class="spec-val">5★</span><span class="spec-key">Safety</span></div>
+      </div>
+      <div class="card-price">
+        <span class="price-val">Rs.24,999</span>
+        <span class="price-period">/month</span>
+      </div>
+      <button class="card-btn featured">Rent EV Car →</button>
+    </div>
+    <!-- Delivery Van -->
+    <div class="fleet-card">
+      <div class="card-canvas-wrap">
+        <canvas class="card-canvas" id="van-canvas"></canvas>
+      </div>
+      <div class="card-tag">Electric Van</div>
+      <div class="card-name">EcoVan Cargo</div>
+      <div class="card-desc">Delivery & logistics optimised. Bulk subscription for businesses with fleet management.</div>
+      <div class="card-specs">
+        <div class="spec"><span class="spec-val">280km</span><span class="spec-key">Range</span></div>
+        <div class="spec"><span class="spec-val">800kg</span><span class="spec-key">Payload</span></div>
+        <div class="spec"><span class="spec-val">B2B</span><span class="spec-key">Fleet</span></div>
+      </div>
+      <div class="card-price">
+        <span class="price-val">Rs.45,999</span>
+        <span class="price-period">/month</span>
+      </div>
+      <button class="card-btn">Rent EcoVan →</button>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <h2 class="section-title">HOW IT <span class="g">WORKS</span></h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <h3>Download App</h3>
+      <p>Scan QR or search EcoDrive on App Store & Play Store. Sign up in under 2 minutes.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <h3>Choose Vehicle</h3>
+      <p>Browse e-bikes, EVs, and cargo vans. Filter by range, location, or subscription plan.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <h3>Subscribe & Unlock</h3>
+      <p>Pay monthly, scan QR at the vehicle, and ride. No fuel, no maintenance, no hassle.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <h3>Track Impact</h3>
+      <p>See your CO₂ saved, trees planted, and fuel money saved in real-time in the app.</p>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section class="impact" id="impact">
+  <div class="impact-inner">
+    <div>
+      <h2 class="section-title">DRIVEN BY <span class="g">PURPOSE</span></h2>
+      <p style="color: var(--muted); line-height: 1.8; margin-top: 1rem; font-size: 0.9rem; max-width: 40ch;">
+        Every ride reduces Lahore's dangerously high AQI. The transport sector contributes 43% of urban emissions — we're changing that, one subscription at a time.
+      </p>
+      <div class="impact-stats">
+        <div class="impact-stat">
+          <div class="impact-num" data-target="1342">0</div>
+          <div class="impact-label">Trees Planted</div>
+        </div>
+        <div class="impact-stat">
+          <div class="impact-num" data-target="98">0</div>
+          <div class="impact-label">CO₂ Tons/month</div>
+        </div>
+        <div class="impact-stat">
+          <div class="impact-num" data-target="43">0</div>
+          <div class="impact-label">% Cost Reduction</div>
+        </div>
+        <div class="impact-stat">
+          <div class="impact-num" data-target="3200">0</div>
+          <div class="impact-label">Active Riders</div>
+        </div>
+      </div>
+    </div>
+    <canvas id="impact-canvas"></canvas>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <h2 class="section-title">SIMPLE <span class="g">PRICING</span></h2>
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <div class="plan-name">Starter</div>
+      <div class="plan-price"><span>Rs.</span>6,999</div>
+      <div class="plan-period">per month</div>
+      <ul class="plan-features">
+        <li>E-Bike Access</li>
+        <li>Unlimited Battery Swaps</li>
+        <li>Full Maintenance</li>
+        <li>GPS Security</li>
+        <li>Helmet Included</li>
+      </ul>
+      <button class="card-btn">Get Started →</button>
+    </div>
+    <div class="pricing-card popular">
+      <div class="popular-badge">Most Popular</div>
+      <div class="plan-name">Professional</div>
+      <div class="plan-price"><span>Rs.</span>24,999</div>
+      <div class="plan-period">per month</div>
+      <ul class="plan-features">
+        <li>EV Car Access</li>
+        <li>Priority Charging</li>
+        <li>Full Insurance</li>
+        <li>24/7 Roadside Help</li>
+        <li>Carbon Credits</li>
+      </ul>
+      <button class="card-btn featured">Get Started →</button>
+    </div>
+    <div class="pricing-card">
+      <div class="plan-name">Business</div>
+      <div class="plan-price"><span>Rs.</span>Custom</div>
+      <div class="plan-period">fleet contract</div>
+      <ul class="plan-features">
+        <li>Fleet Management</li>
+        <li>Dedicated Account Manager</li>
+        <li>B2B Invoicing</li>
+        <li>Custom Branding</li>
+        <li>Analytics Dashboard</li>
+      </ul>
+      <button class="card-btn">Contact Sales →</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">EcoDrive</div>
+  <div class="footer-copy">© 2026 EcoDrive Pvt. Ltd. · credit ABDULLAH HASHMI </div>
+  <ul class="footer-links">
+    <li><a href="#">Privacy</a></li>
+    <li><a href="#">Terms</a></li>
+    <li><a href="https://www.instagram.com/oyy_hashmi">Contact</a></li>
+  </ul>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
