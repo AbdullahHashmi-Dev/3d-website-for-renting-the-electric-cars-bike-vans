@@ -1,646 +1,524 @@
-EcoDrive Sustainable Electric Vehicle Rental Platform
-This is a modern electric vehicle rental platform. It is designed to make sustainable transportation simple. It is flexible. It is affordable. And it is accessible to everyone.
+EcoDrive
 
-Live Demo: https://ecodriveco.netlify.app/
+> A modern electric vehicle rental platform designed to make sustainable transportation simple, flexible, affordable, and accessible.
 
-GitHub: https://github.com/AbdullahHashmi-Dev
+**Live Demo:**  https://ecodriveco.netlify.app/
+**GitHub Repository:** https://github.com/AbdullahHashmi-Dev/EcoDrive
 
-Project Overview
-EcoDrive gives users convenient access to sustainable transportation.
-Users can explore a full fleet of electric cars e-bikes and electric cargo vans. They can compare specifications and rental plans. They can choose a vehicle based on their real transportation needs.
 
-This platform is different from traditional rental services. It focuses entirely on electric mobility. It offers flexible subscriptions. It keeps operating costs low. And it highlights the positive environmental impact of every ride.
+## Overview
 
-The current version is a complete frontend build. It uses HTML CSS and JavaScript. The architecture is already designed to support backend APIs real-time availability user authentication payments and database connections in future updates.
+**EcoDrive** is a modern electric vehicle rental and subscription platform built to provide users with convenient access to sustainable transportation.
 
-Project Goals
-The core idea behind EcoDrive is simple.
-Make sustainable transportation accessible to absolutely everyone.
+The platform allows users to explore a fleet of **electric cars, e-bikes, and electric cargo vans**, compare specifications and rental plans, and choose a vehicle based on their transportation needs.
 
-The platform achieves this goal by giving users the power to do the following things.
+Unlike traditional vehicle rental platforms, EcoDrive focuses on:
 
-Explore all available electric vehicles in one place
+* Electric mobility
+* Flexible subscription plans
+* Lower operating costs
+* Environmental sustainability
+* Convenient vehicle access
 
-Compare detailed vehicle specifications side by side
+The current version is a **frontend implementation** built with **HTML, CSS, and JavaScript**. Its architecture is designed to support future integrations such as backend APIs, authentication, real-time vehicle availability, payments, and database services.
 
-View transparent rental and subscription pricing
+> **EcoDrive was built around a simple idea: make sustainable transportation accessible to everyone.**
 
-Choose between cars e-bikes and cargo vans
 
-Pick flexible rental plans that fit their lifestyle
+## Features
 
-Book or subscribe to a vehicle instantly
+### Fleet Management
 
-Check vehicle range and performance data
+* Electric vehicle fleet showcase
+* E-bike rental options
+* EV car rental options
+* Electric cargo van rentals
+* Detailed vehicle specifications
+* Driving range information
+* Top-speed information
+* Payload information
+* Vehicle categories
+* Featured vehicle highlighting
 
-Track their own environmental impact
+### User Experience
 
-Learn about the sustainability mission
+* Modern automotive-inspired landing page
+* Fully responsive interface
+* Interactive navigation
+* Smooth animations
+* Custom cursor effects
+* Interactive buttons
+* Toast notifications
+* Animated statistics
+* Responsive mobile navigation
 
-Access special business fleet solutions for companies
+### Rental & Subscription
 
-Platform Features
-Here is a complete breakdown of everything EcoDrive offers right now.
+* Monthly rental plans
+* Flexible subscription options
+* Starter plan
+* Professional EV plan
+* Business fleet contracts
+* Vehicle-specific rental CTAs
+* Fleet subscription concept
 
-Fleet Management
-Electric vehicle fleet showcase
+### Sustainability
 
-E-bike rental options
+* CO₂ reduction statistics
+* Trees planted statistics
+* Environmental impact section
+* Fuel cost comparison
+* Sustainability-focused messaging
+* Rider impact tracking concept
 
-EV car rental options
+### Business Fleet
 
-Electric cargo van rentals
+EcoDrive also includes a **B2B-focused rental concept** for companies requiring electric vehicles for:
 
-Detailed vehicle specifications
+* Delivery operations
+* Logistics
+* Corporate transportation
+* Commercial fleets
+* Business mobility
 
-Driving range information
+The Business plan is designed around fleet management, dedicated account support, invoicing, analytics, and customized solutions.
 
-Top-speed information
 
-Payload and capacity information
+## Electric Vehicle Fleet
 
-Smart vehicle categories
+EcoDrive currently showcases three primary vehicle categories.
 
-Featured vehicle highlighting for popular models
+### EcoBike Pro
 
-User Experience
-Modern automotive-inspired landing page
+An electric bike designed for short-distance transportation, campus mobility, and urban commuting.
 
-Fully responsive design for all screen sizes
+| Specification   | Details         |
+| --------------- | --------------- |
+| **Motor**       | 1500W           |
+| **Range**       | 60 km           |
+| **Top Speed**   | 60 km/h         |
+| **Key Feature** | IoT Smart Lock  |
+| **Plan**        | Rs. 6,999/month |
 
-Interactive navigation with smooth scrolling
+### EcoCar City
 
-Smooth animations throughout the interface
+A premium electric sedan designed for everyday transportation, corporate mobility, and city travel.
 
-Custom cursor effects for a premium feel
+| Specification | Details          |
+| ------------- | ---------------- |
+| **Range**     | 320 km           |
+| **Top Speed** | 150 km/h         |
+| **Safety**    | 5-Star Rating    |
+| **Tracking**  | GPS Enabled      |
+| **Plan**      | Rs. 24,999/month |
 
-Interactive buttons with hover feedback
+> **Most Popular Vehicle**
 
-Toast notifications for user actions
+### EcoVan Cargo
 
-Animated statistics counters
+An electric cargo van designed for businesses, delivery services, and logistics operations.
 
-Responsive mobile navigation with a hamburger menu
+| Specification    | Details          |
+| ---------------- | ---------------- |
+| **Range**        | 280 km           |
+| **Payload**      | 800 kg           |
+| **Target Users** | Business Fleets  |
+| **Plan**         | Rs. 45,999/month |
 
-Rental and Subscription
-Monthly rental plans for every budget
 
-Flexible subscription options
 
-Starter plan for daily commuters
+## How EcoDrive Works
 
-Professional EV plan for individuals and corporates
+EcoDrive presents a simple four-step rental experience.
 
-Business fleet contracts for companies
+### 01 — Download the App
 
-Vehicle-specific rental call to action buttons
+Access EcoDrive through the mobile application and create an account.
 
-Full fleet subscription concept
+### 02 — Choose Your Vehicle
 
-Sustainability
-CO₂ reduction statistics
+Browse available e-bikes, EV cars, and cargo vans based on your requirements, range, location, and subscription plan.
 
-Trees planted counter
+### 03 — Subscribe & Unlock
 
-Dedicated environmental impact section
+Select a rental plan, complete the subscription process, and unlock your selected vehicle.
 
-Fuel cost comparison tool
+### 04 — Track Your Impact
 
-Sustainability-focused messaging throughout
+Monitor your environmental contribution, including estimated CO₂ savings and other sustainability metrics.
 
-Rider impact tracking concept
 
-Business Fleet
-EcoDrive includes a dedicated B2B concept for companies. It is built for businesses that need electric vehicles for specific operations.
 
-Delivery operations
+## Pricing
 
-Logistics and supply chain
+EcoDrive uses a simple subscription-based pricing model.
 
-Corporate employee transportation
+| Plan             |            Price | Vehicle  | Best For                      |
+| ---------------- | ---------------: | -------- | ----------------------------- |
+| **Starter**      |  Rs. 6,999/month | E-Bike   | Daily commuting               |
+| **Professional** | Rs. 24,999/month | EV Car   | Personal & corporate mobility |
+| **Business**     |           Custom | EV Fleet | Companies & logistics         |
 
-Commercial fleet management
+### Starter
 
-General business mobility
+* E-Bike access
+* Unlimited battery swaps
+* Full maintenance
+* GPS security
+* Helmet included
 
-The Business plan provides full fleet management. It includes a dedicated account manager. It offers B2B invoicing. It gives custom branding options. And it provides an advanced analytics dashboard.
+### Professional
 
-The Electric Vehicle Fleet
-EcoDrive currently offers three primary vehicle categories.
+* EV car access
+* Priority charging
+* Full insurance
+* 24/7 roadside assistance
+* Carbon credits
 
-EcoBike Pro
-This is an electric bike built for short trips. It works perfectly for campus mobility and urban commuting.
+### Business
 
-Motor power 1500W
+* Fleet management
+* Dedicated account manager
+* B2B invoicing
+* Custom branding
+* Analytics dashboard
 
-Driving range 60 kilometres
 
-Top speed 60 kilometres per hour
 
-Smart feature IoT lock
+## Environmental Impact
 
-Monthly plan Rs. 6999
+Sustainability is one of the core concepts behind EcoDrive.
 
-EcoCar City
-This is a premium electric sedan. It is designed for daily travel corporate mobility and city driving.
+The platform includes an impact dashboard showcasing demonstration metrics such as:
 
-Driving range 320 kilometres
+| Metric                   |      Impact |
+| ------------------------ | ----------: |
+| Trees Planted            |   **1,342** |
+| CO₂ Saved / Month        | **98 tons** |
+| Estimated Cost Reduction |     **43%** |
+| Active Riders            |   **3,200** |
 
-Top speed 150 kilometres per hour
+> **Note:** These figures are currently frontend demonstration data and can later be connected to real platform analytics.
 
-Safety rating 5 stars
+EcoDrive is designed around the idea that every electric journey can contribute toward cleaner and more efficient urban transportation.
 
-GPS tracking enabled
 
-Monthly plan Rs. 24999
+## Tech Stack
 
-This vehicle is marked as the platform's Most Popular choice.
+### Frontend
 
-EcoVan Cargo
-This is an electric cargo van. It is built for businesses delivery services and logistics teams.
+* HTML5
+* CSS3
+* JavaScript
 
-Driving range 280 kilometres
+### Styling
 
-Maximum payload 800 kilograms
+* Custom CSS
+* CSS Variables
+* CSS Grid
+* Flexbox
+* CSS Animations
+* Responsive Media Queries
 
-Target audience business fleets
+### Fonts
 
-Monthly plan Rs. 45999
+* Bebas Neue
+* DM Sans
+* Space Mono
 
-How EcoDrive Works
-The rental experience follows a simple four-step process.
+### Graphics & Interaction
 
-Download the App
+* HTML Canvas
+* JavaScript animations
+* Custom cursor effects
+* Animated counters
+* Interactive UI components
 
-Users access EcoDrive through the mobile application
+### Development Tools
 
-They create their personal account
+* Visual Studio Code
+* Git
+* GitHub
+* Live Server
 
-Choose Your Vehicle
+### Deployment
 
-Browse all available e-bikes EV cars and cargo vans
+* Netlify
 
-Filter by driving range and location
 
-Pick a subscription plan that works for you
+## Development Journey
 
-Subscribe and Unlock
+### 01 — Concept & Planning
 
-Complete the subscription process
+The project began with the idea of creating a digital platform focused specifically on electric vehicle rentals and sustainable transportation.
 
-Unlock your selected vehicle instantly
+The main product areas were identified as:
 
-Track Your Impact
+* Vehicle discovery
+* Rental subscriptions
+* Fleet management
+* Sustainability tracking
+* Business mobility
 
-Monitor your environmental contribution
+### 02 — UI/UX Design
 
-View estimated CO₂ savings
+A dark, futuristic interface was selected to create a strong connection between electric mobility and modern technology.
 
-Check other sustainability metrics
+Green accent colors were used to reinforce the platform's sustainability-focused identity.
 
-Pricing and Plans
-EcoDrive uses a simple subscription model. The table below shows the three main plans.
+### 03 — Frontend Development
 
-Plan	Monthly Price	Vehicle Type	Best For
-Starter	Rs. 6999	E-Bike	Daily commuting
-Professional	Rs. 24999	EV Car	Personal and corporate mobility
-Business	Custom pricing	EV Fleet	Companies and logistics
-Starter Plan Details
-Full E-Bike access
+The website was developed using semantic HTML, custom CSS, and JavaScript.
 
-Unlimited battery swaps
+JavaScript handles interactive elements including:
 
-Complete maintenance coverage
+* Navigation
+* Animated counters
+* Vehicle interactions
+* UI effects
+* Canvas animations
+* Buttons
+* Interactive sections
 
-GPS security system
+### 04 — Fleet Experience
 
-Helmet included with every rental
+A structured fleet section was created to allow users to quickly compare different electric transportation options.
 
-Professional Plan Details
-Full EV car access
+Each vehicle includes:
 
-Priority charging station access
+* Vehicle name
+* Category
+* Description
+* Range
+* Performance
+* Key features
+* Monthly pricing
+* Rental CTA
 
-Comprehensive insurance
+### 05 — Subscription Model
 
-24/7 roadside assistance
+The platform introduces a subscription-based rental model instead of relying exclusively on traditional daily vehicle rentals.
 
-Carbon credit rewards
+This approach allows EcoDrive to support:
 
-Business Plan Details
-Complete fleet management tools
+* Individual riders
+* Daily commuters
+* EV users
+* Corporate customers
+* Delivery businesses
+* Fleet operators
 
-Dedicated account manager support
+### 06 — Responsive Development
 
-B2B invoicing system
+The website was designed to work across:
 
-Custom branding options for vehicles
+* Desktop
+* Laptop
+* Tablet
+* Mobile
 
-Advanced analytics dashboard
+Responsive layouts adapt the navigation, fleet cards, pricing sections, statistics, and content for smaller screens.
 
-Environmental Impact
-Sustainability is the heart of EcoDrive. The platform includes a live impact dashboard.
+### 07 — Testing
 
-1342 trees planted so far
+The frontend was manually tested across different viewport sizes to verify:
 
-98 tons of CO₂ saved every single month
+* Navigation
+* Responsive layouts
+* Button interactions
+* Fleet cards
+* Pricing sections
+* Animations
+* Canvas elements
+* Mobile layouts
+* General UI consistency
 
-43 percent estimated cost reduction compared to fuel
+### 08 — Deployment
 
-3200 active riders on the platform
+The frontend is deployed using **Netlify** and can also be hosted through other static hosting providers.
 
-These numbers are demonstration data for the frontend right now. But they are built to connect directly to real analytics in the future.
+Future versions can connect the interface to backend services for real vehicle inventory, authentication, bookings, payments, and fleet management.
 
-The core message is simple. Every electric journey makes urban transportation cleaner and more efficient.
+---
 
-Design and Visual Identity
-EcoDrive uses a futuristic electric-mobility style. The visual identity combines several key elements.
+## Project Structure
 
-Dark minimalist backgrounds
+```text
+EcoDrive/
+│
+├── assets/
+│
+├── images/
+│
+├── css/
+│   └── style.css
+│
+├── js/
+│   └── script.js
+│
+├── index.html
+│
+└── README.md
+```
 
-Electric green accent colors
+The project separates the main HTML structure, styling, JavaScript functionality, assets, and images to keep the frontend organized and maintainable.
 
-High contrast typography
+---
 
-Glowing visual effects on key elements
+## What I Learned
 
-Glass-like frosted UI components
+Developing EcoDrive strengthened my understanding of:
 
-Animated statistics counters
+* Responsive web design
+* Semantic HTML
+* CSS architecture
+* CSS Grid & Flexbox
+* CSS Variables
+* JavaScript DOM manipulation
+* Interactive UI development
+* Canvas API
+* Animation development
+* Component-like UI organization
+* Subscription-based product design
+* Responsive navigation
+* Frontend project structure
+* Git & GitHub
+* Deployment workflows
 
-Interactive vehicle cards
+More importantly, the project helped me understand how to design a frontend around an **actual digital product concept** rather than simply creating individual static pages.
 
-Automotive inspired grid layouts
+---
 
-Responsive design for every device
+## Future Improvements
 
-Smooth transition animations
+EcoDrive can be expanded into a complete electric vehicle rental ecosystem.
 
-Custom cursor interactions
+### User Features
 
-The design language communicates four core ideas. Technology. Sustainability. Mobility. And high performance.
+* User registration and login
+* Customer dashboard
+* Profile management
+* Saved vehicles
+* Rental history
+* Active subscriptions
+* Booking cancellation
+* Booking rescheduling
+* Digital invoices
+* Payment history
+* Push notifications
 
-Technology Stack
-Frontend Languages
-HTML5
+### Vehicle Features
 
-CSS3
+* Real-time vehicle availability
+* Live vehicle locations
+* Vehicle booking
+* Vehicle unlocking
+* Battery percentage
+* Charging status
+* Vehicle health monitoring
+* Range estimation
+* GPS tracking
+* Vehicle inspection reports
 
-JavaScript
+### Payment Features
 
-Styling Approach
-Custom CSS architecture
+* Online payments
+* Credit/debit card support
+* Mobile wallet integration
+* Subscription billing
+* Automatic renewals
+* Digital receipts
+* Refund management
 
-CSS Variables for theming
+### Business Features
 
-CSS Grid for layout
+* Business accounts
+* Fleet management
+* Employee vehicle assignment
+* Fleet analytics
+* Vehicle utilization reports
+* Business invoicing
+* Driver management
+* Maintenance scheduling
+* Fleet performance tracking
 
-Flexbox for component alignment
+### Sustainability Features
 
-CSS Animations for motion
+* Personal CO₂ dashboard
+* Monthly environmental reports
+* Carbon savings calculator
+* Tree-planting rewards
+* Sustainability achievements
+* Eco-driving score
+* Community environmental goals
 
-Responsive Media Queries
+### Technical Improvements
 
-Fonts Used
-Bebas Neue for headings
+* Backend API
+* Database integration
+* Authentication
+* REST APIs
+* Real-time vehicle availability
+* Payment gateway integration
+* Google Maps integration
+* Cloud storage
+* Email notifications
+* SMS notifications
+* Mobile application
+* Admin dashboard
+* Advanced analytics
 
-DM Sans for body text
+---
 
-Space Mono for technical data
+## Running the Project Locally
 
-Graphics and Interaction
-HTML Canvas for dynamic visuals
+### 1. Clone the Repository
 
-JavaScript animations
+```bash
+git clone https://github.com/AbdullahHashmi-Dev/EcoDrive.git
+```
 
-Custom cursor effects
+### 2. Navigate to the Project
 
-Animated number counters
+```bash
+cd EcoDrive
+```
 
-Interactive UI components
+### 3. Run the Project
 
-Development Tools
-Visual Studio Code
+Open the project in your preferred code editor and launch it using a local development server such as **Live Server** in Visual Studio Code.
 
-Git for version control
+Alternatively, you can open `index.html` directly in a modern web browser.
 
-GitHub for hosting
+---
 
-Live Server for local testing
+## Live Website
 
-Deployment
-Netlify for static hosting
+**Live Demo:**
+https://ecodriveco.netlify.app/
 
-Project Structure
-The codebase is organized for clarity and maintenance.
+**GitHub Repository:**
+https://github.com/AbdullahHashmi-Dev/EcoDrive
 
-assets folder
+---
 
-images folder
+## Author
 
-css folder
+### Abdullah Hashmi
 
-style.css file
+**Frontend Developer · Software Engineering Student · QA Engineer**
 
-js folder
+I enjoy building modern web interfaces, developing responsive applications, testing digital products, and experimenting with new technologies through practical projects.
 
-script.js file
 
-index.html file
 
-README.md file
+## Thank You
 
-This separation keeps the HTML structure CSS styling JavaScript logic and media files clean and independent.
+Thank you for exploring **EcoDrive**.
 
-Development Journey
-Concept and Planning
-The project started with one clear goal. Build a digital platform exclusively for electric vehicle rentals and sustainable transportation. The team identified five main product areas right from the start.
+If you have suggestions, feedback, or ideas for improving the project, feel free to open an issue or contribute to the repository.
 
-Vehicle discovery and browsing
+**Every contribution and piece of feedback helps make the project better.**
 
-Rental subscription management
-
-Fleet management for businesses
-
-Sustainability tracking for users
-
-Business mobility solutions
-
-UI and UX Design
-The design team chose a dark futuristic interface. This creates a strong emotional connection between electric mobility and modern technology. They used green accent colors throughout. This reinforces the sustainability focused identity of the brand.
-
-Frontend Development
-The development team built the website using semantic HTML5. They wrote custom CSS for styling. They used vanilla JavaScript for all interactive elements.
-
-JavaScript handles the following interactions.
-
-Navigation controls
-
-Animated counters
-
-Vehicle card interactions
-
-UI effects and transitions
-
-Canvas animations
-
-Button states
-
-Interactive section toggles
-
-Fleet Experience
-The team created a structured fleet section. This allows users to compare electric transportation options quickly and easily.
-
-Each vehicle card includes consistent information.
-
-Vehicle name and category
-
-Short description
-
-Driving range
-
-Performance data
-
-Key features
-
-Monthly pricing
-
-Rental call to action button
-
-Subscription Model
-EcoDrive uses a subscription model rather than daily rentals. This supports a wider range of users.
-
-Individual daily riders
-
-Regular commuters
-
-First time EV users
-
-Corporate customers
-
-Delivery businesses
-
-Large fleet operators
-
-Responsive Development
-The website adapts perfectly to every screen size. It works on desktops laptops tablets and mobile phones. The responsive layouts adjust the navigation fleet cards pricing sections statistics and all content for smaller viewports.
-
-Testing
-The team manually tested the frontend across many different viewport sizes. They verified every element.
-
-Navigation links and menus
-
-Responsive layout changes
-
-Button interactions
-
-Fleet card displays
-
-Pricing sections
-
-CSS animations
-
-Canvas elements
-
-Mobile menu behavior
-
-General UI consistency
-
-Deployment
-The frontend is ready for deployment on Netlify or any static hosting service. Future versions will connect to backend services. This will enable real vehicle inventory user authentication bookings payments and fleet management tools.
-
-Key Learnings
-Building EcoDrive strengthened my skills in many areas.
-
-Responsive web design principles
-
-Writing semantic HTML
-
-Structuring CSS architecture
-
-Using CSS Grid and Flexbox
-
-Managing CSS Variables
-
-Manipulating the DOM with JavaScript
-
-Building interactive UI components
-
-Working with the Canvas API
-
-Creating smooth animations
-
-Organizing UI like reusable components
-
-Designing subscription based products
-
-Building responsive navigation systems
-
-Structuring frontend projects
-
-Using Git and GitHub
-
-Setting up deployment workflows
-
-More than just technical skills this project taught me how to design a frontend around a real product concept. It is not just a collection of static pages. It is a complete digital experience.
-
-Future Improvements
-EcoDrive has a clear roadmap for expansion into a full electric vehicle rental platform.
-
-User Features
-User registration and secure login
-
-Personal customer dashboard
-
-Profile management tools
-
-Saved vehicle lists
-
-Complete rental history
-
-Active subscription management
-
-Booking cancellation options
-
-Booking rescheduling tools
-
-Digital invoice generation
-
-Payment history logs
-
-Push notification support
-
-Vehicle Features
-Real time vehicle availability
-
-Live vehicle location tracking
-
-Direct vehicle booking
-
-Vehicle unlocking via app
-
-Battery percentage display
-
-Charging status updates
-
-Vehicle health reports
-
-Accurate range estimation
-
-GPS tracking integration
-
-Digital vehicle inspection reports
-
-Payment Features
-Online payment processing
-
-Credit and debit card support
-
-Mobile wallet integration
-
-Automated subscription billing
-
-Automatic plan renewals
-
-Digital receipt generation
-
-Refund management system
-
-Business Features
-Dedicated business accounts
-
-Fleet management tools
-
-Employee vehicle assignment
-
-Fleet usage analytics
-
-Vehicle utilization reports
-
-Business invoicing system
-
-Driver management tools
-
-Maintenance scheduling
-
-Fleet performance tracking
-
-Sustainability Features
-Personal CO₂ dashboard
-
-Monthly environmental reports
-
-Carbon savings calculator
-
-Tree planting rewards program
-
-Sustainability achievement badges
-
-Eco driving score tracking
-
-Community environmental goals
-
-Technical Improvements
-Full backend API development
-
-Database integration
-
-Secure authentication
-
-REST API architecture
-
-Real time availability updates
-
-Payment gateway integration
-
-Google Maps integration
-
-Cloud storage for user data
-
-Email notification system
-
-SMS notification system
-
-Native mobile application
-
-Admin dashboard for platform management
-
-Advanced analytics and reporting
-
-Running the Project Locally
-Follow these steps to run EcoDrive on your own machine.
-
-Clone the repository
-
-Use the command git clone with your repository URL
-
-Navigate to the project folder
-
-Use the command cd EcoDrive
-
-Open the project
-
-Open the folder in Visual Studio Code
-
-Run the website
-
-Use the Live Server extension
-
-Or open the index.html file directly in your browser
-
-Live Website
-Explore the latest version of EcoDrive at your live demo URL here.
-
-Repository
-Visit the EcoDrive GitHub repository at your GitHub URL here.
-
-About the Author
-Abdullah Hashmi
-Frontend Developer | Software Engineering Student | QA Engineer
-
-I love building modern web interfaces. I enjoy developing responsive applications. I am passionate about testing digital products. And I constantly experiment with new technologies through practical hands-on projects.
-
-Final Thanks
-Thank you for taking the time to explore EcoDrive.
 
 If you have any suggestions or feedback please feel free to open an issue on GitHub. You are also welcome to contribute directly to the repository. Every idea helps make this project better.
