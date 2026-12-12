@@ -3,9 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="EcoDrive: rent electric bikes, cars and cargo vans on flexible monthly plans in Lahore, Karachi and Islamabad.">
+<meta name="theme-color" content="#050a08">
 <title>EcoDrive — Sustainable Mobility</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
 
@@ -16,17 +19,19 @@
 <div class="glow-orb orb2"></div>
 <div class="glow-orb orb3"></div>
 
-<canvas id="canvas-bg"></canvas>
+<canvas id="canvas-bg" aria-hidden="true"></canvas>
 
-<nav>
+<nav id="nav">
   <div class="logo">Eco<span>Drive</span></div>
   <ul>
     <li><a href="#fleet">Fleet</a></li>
     <li><a href="#how">How It Works</a></li>
     <li><a href="#impact">Impact</a></li>
     <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#app" data-app>Try the App</a></li>
   </ul>
-  <button class="nav-btn">Rent Now →</button>
+  <button class="nav-btn" data-rent="">Rent Now →</button>
+  <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
 </nav>
 
 <!-- HERO -->
@@ -39,8 +44,9 @@
     Electric vehicles for every journey. Zero emissions, zero fuel costs, 100% freedom. Cars & e-bikes available in Lahore, Karachi & Islamabad.
   </p>
   <div class="hero-actions fade-up delay-4">
-    <button class="btn-primary">Book a Ride →</button>
-    <button class="btn-outline">Explore Fleet</button>
+    <button class="btn-primary" data-rent="">Book a Ride →</button>
+    <button class="btn-outline" data-goto="#fleet">Explore Fleet</button>
+    <button class="btn-outline" data-app>Try the App</button>
   </div>
   <div class="hero-stats fade-up delay-5">
     <div class="stat-item">
@@ -61,7 +67,7 @@
 
 <!-- Vehicle 3D Canvas -->
 <div class="vehicle-scene">
-  <canvas id="vehicle-canvas"></canvas>
+  <canvas id="vehicle-canvas" role="img" aria-label="Animated electric vehicle"></canvas>
 </div>
 
 <!-- FLEET -->
@@ -85,7 +91,7 @@
         <span class="price-val">Rs.6,999</span>
         <span class="price-period">/month</span>
       </div>
-      <button class="card-btn">Rent E-Bike →</button>
+      <button class="card-btn" data-rent="bike">Rent E-Bike →</button>
     </div>
     <!-- EV Car -->
     <div class="fleet-card" style="border-color: rgba(26,255,140,0.25);">
@@ -104,7 +110,7 @@
         <span class="price-val">Rs.24,999</span>
         <span class="price-period">/month</span>
       </div>
-      <button class="card-btn featured">Rent EV Car →</button>
+      <button class="card-btn featured" data-rent="car">Rent EV Car →</button>
     </div>
     <!-- Delivery Van -->
     <div class="fleet-card">
@@ -123,7 +129,7 @@
         <span class="price-val">Rs.45,999</span>
         <span class="price-period">/month</span>
       </div>
-      <button class="card-btn">Rent EcoVan →</button>
+      <button class="card-btn" data-rent="van">Rent EcoVan →</button>
     </div>
   </div>
 </section>
@@ -182,7 +188,7 @@
         </div>
       </div>
     </div>
-    <canvas id="impact-canvas"></canvas>
+    <canvas id="impact-canvas" aria-hidden="true"></canvas>
   </div>
 </section>
 
@@ -201,7 +207,7 @@
         <li>GPS Security</li>
         <li>Helmet Included</li>
       </ul>
-      <button class="card-btn">Get Started →</button>
+      <button class="card-btn" data-rent="bike">Get Started →</button>
     </div>
     <div class="pricing-card popular">
       <div class="popular-badge">Most Popular</div>
@@ -215,11 +221,11 @@
         <li>24/7 Roadside Help</li>
         <li>Carbon Credits</li>
       </ul>
-      <button class="card-btn featured">Get Started →</button>
+      <button class="card-btn featured" data-rent="car">Get Started →</button>
     </div>
     <div class="pricing-card">
       <div class="plan-name">Business</div>
-      <div class="plan-price"><span>Rs.</span>Custom</div>
+      <div class="plan-price">Custom</div>
       <div class="plan-period">fleet contract</div>
       <ul class="plan-features">
         <li>Fleet Management</li>
@@ -228,7 +234,7 @@
         <li>Custom Branding</li>
         <li>Analytics Dashboard</li>
       </ul>
-      <button class="card-btn">Contact Sales →</button>
+      <button class="card-btn" data-rent="van">Contact Sales →</button>
     </div>
   </div>
 </section>
@@ -243,6 +249,54 @@
   </ul>
 </footer>
 
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <button class="modal-x" data-close aria-label="Close">×</button>
+    <div id="m-form-wrap">
+      <h3 id="m-title">BOOK YOUR <span>RIDE</span></h3>
+      <p class="m-sub">Demo booking. No payment is taken.</p>
+      <form id="book-form" novalidate>
+        <label>Vehicle
+          <select id="f-vehicle"><option value="bike">EcoBike Pro · Rs.6,999/mo</option><option value="car">EcoCar City · Rs.24,999/mo</option><option value="van">EcoVan Cargo · Rs.45,999/mo</option></select>
+        </label>
+        <div class="m-row">
+          <label>Duration
+            <select id="f-months"><option value="1">1 month</option><option value="3">3 months (5% off)</option><option value="6">6 months (10% off)</option><option value="12">12 months (15% off)</option></select>
+          </label>
+          <label>Start date<input type="date" id="f-date"></label>
+        </div>
+        <label>City
+          <select id="f-city"><option>Lahore</option><option>Karachi</option><option>Islamabad</option></select>
+        </label>
+        <label>Full name<input id="f-name" autocomplete="name" placeholder="Your name"><small class="err"></small></label>
+        <label>Phone<input id="f-phone" inputmode="tel" autocomplete="tel" placeholder="03XX-XXXXXXX"><small class="err"></small></label>
+        <div class="m-total"><span>Estimated total</span><strong id="f-total">Rs.0</strong></div>
+        <button class="card-btn featured" type="submit">Confirm Booking →</button>
+      </form>
+    </div>
+    <div id="m-done" hidden>
+      <div class="m-check">✓</div>
+      <h3>REQUEST <span>RECEIVED</span></h3>
+      <p class="m-sub" id="m-summary"></p>
+      <button class="card-btn" data-close>Close</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="appdemo" id="appdemo" aria-hidden="true">
+  <button class="appdemo-x" data-appclose aria-label="Close app demo">×</button>
+  <div class="appdemo-wrap">
+    <aside class="appdemo-side">
+      <h4>Requirements demo</h4>
+      <p>Each functional requirement is added as a working screen. Front end only; data stays in your browser.</p>
+      <button class="app-reset" id="app-reset">Reset demo data</button>
+    </aside>
+    <div class="phone"><div class="phone-notch"></div><div class="phone-screen" id="app-screen"></div></div>
+  </div>
+</div>
+
 <script src="script.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

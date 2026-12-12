@@ -1,3 +1,4 @@
+const live = { hero: true, fleet: false, imp: false };
 // === CURSOR ===
 const cursor = document.getElementById('cursor');
 const cursorRing = document.getElementById('cursor-ring');
@@ -27,7 +28,8 @@ function resizeBg() {
 resizeBg();
 window.addEventListener('resize', resizeBg);
 
-for (let i = 0; i < 120; i++) {
+const N = innerWidth < 700 ? 50 : 120;
+for (let i = 0; i < N; i++) {
   particles.push({
     x: Math.random() * W,
     y: Math.random() * H,
@@ -63,6 +65,7 @@ vc.height = vc.offsetHeight * window.devicePixelRatio || 600;
 
 let vt = 0;
 function drawHeroCar(t) {
+  if (!live.hero) { requestAnimationFrame(() => drawHeroCar(vt)); return; }
   const w = vc.width, h = vc.height;
   vCtx.clearRect(0, 0, w, h);
 
@@ -213,8 +216,7 @@ drawHeroCar(0);
 // === FLEET CARD CANVASES ===
 function drawEBike(canvas, t) {
   const ctx = canvas.getContext('2d');
-  const w = canvas.width = canvas.offsetWidth * 2;
-  const h = canvas.height = canvas.offsetHeight * 2;
+  const [w, h] = fit(canvas);
   const cx = w / 2, cy = h / 2;
   ctx.clearRect(0, 0, w, h);
   const bob = Math.sin(t * 1.2) * 6;
@@ -302,8 +304,7 @@ function drawEBike(canvas, t) {
 
 function drawEVCar(canvas, t) {
   const ctx = canvas.getContext('2d');
-  const w = canvas.width = canvas.offsetWidth * 2;
-  const h = canvas.height = canvas.offsetHeight * 2;
+  const [w, h] = fit(canvas);
   const cx = w / 2, cy = h / 2;
   ctx.clearRect(0, 0, w, h);
   const bob = Math.sin(t * 0.9) * 5;
@@ -413,8 +414,7 @@ function drawEVCar(canvas, t) {
 
 function drawVan(canvas, t) {
   const ctx = canvas.getContext('2d');
-  const w = canvas.width = canvas.offsetWidth * 2;
-  const h = canvas.height = canvas.offsetHeight * 2;
+  const [w, h] = fit(canvas);
   const cx = w / 2, cy = h / 2;
   ctx.clearRect(0, 0, w, h);
   const bob = Math.sin(t * 0.7) * 4;
@@ -504,7 +504,14 @@ const carCanvas = document.getElementById('car-canvas');
 const vanCanvas = document.getElementById('van-canvas');
 
 let ct = 0;
+function fit(c) {
+  const W = c.offsetWidth * 2, H = c.offsetHeight * 2;
+  if (c.width !== W) c.width = W;
+  if (c.height !== H) c.height = H;
+  return [W, H];
+}
 function animateCards() {
+  if (!live.fleet) { requestAnimationFrame(animateCards); return; }
   drawEBike(bikeCanvas, ct);
   drawEVCar(carCanvas, ct);
   drawVan(vanCanvas, ct);
@@ -521,6 +528,7 @@ impCanvas.height = impCanvas.offsetHeight * 2 || 840;
 let it = 0;
 
 function drawImpact(t) {
+  if (!live.imp) { requestAnimationFrame(() => drawImpact(it)); return; }
   const w = impCanvas.width, h = impCanvas.height;
   impCtx.clearRect(0, 0, w, h);
   const cx = w / 2, cy = h / 2;
@@ -632,57 +640,113 @@ function drawImpact(t) {
 }
 drawImpact(0);
 
-// === COUNTER ANIMATION ===
-function animateCounters() {
-  document.querySelectorAll('[data-target]').forEach(el => {
-    const target = parseInt(el.dataset.target);
-    let current = 0;
-    const step = target / 60;
-    const timer = setInterval(() => {
-      current = Math.min(current + step, target);
-      el.textContent = Math.floor(current).toLocaleString();
-      if (current >= target) clearInterval(timer);
-    }, 25);
+// === COUNTERS (single eased animation, runs once per block) ===
+function runCounters(root) {
+  root.querySelectorAll('[data-target]').forEach(el => {
+    const target = +el.dataset.target, t0 = performance.now(), dur = 1500;
+    (function tick(now) {
+      const p = Math.min((now - t0) / dur, 1);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString();
+      if (p < 1) requestAnimationFrame(tick);
+    })(t0);
   });
 }
+const counterObs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { runCounters(e.target); counterObs.unobserve(e.target); }
+}), { threshold: 0.3 });
+['.hero-stats', '.impact-stats'].forEach(s => { const el = document.querySelector(s); if (el) counterObs.observe(el); });
 
-// Intersection Observer for counters
-const observer = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      animateCounters();
-      observer.disconnect();
-    }
-  });
-}, { threshold: 0.3 });
-const statsEl = document.querySelector('.hero-stats');
-if (statsEl) observer.observe(statsEl);
+// === PAUSE OFFSCREEN CANVASES ===
+const liveObs = new IntersectionObserver(es => es.forEach(e => { live[e.target.dataset.live] = e.isIntersecting; }));
+[['.vehicle-scene', 'hero'], ['.fleet-grid', 'fleet'], ['#impact-canvas', 'imp']].forEach(([sel, k]) => {
+  const el = document.querySelector(sel); el.dataset.live = k; liveObs.observe(el);
+});
 
-// Also trigger impact stats
-const impObserver = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      document.querySelectorAll('.impact-num[data-target]').forEach(el => {
-        const target = parseInt(el.dataset.target);
-        let current = 0;
-        const step = target / 60;
-        const timer = setInterval(() => {
-          current = Math.min(current + step, target);
-          el.textContent = Math.floor(current).toLocaleString();
-          if (current >= target) clearInterval(timer);
-        }, 25);
-      });
-      impObserver.disconnect();
-    }
-  });
-}, { threshold: 0.3 });
-const impStatsEl = document.querySelector('.impact-stats');
-if (impStatsEl) impObserver.observe(impStatsEl);
-
-// Resize canvas on resize
+// === RESIZE ===
 window.addEventListener('resize', () => {
   vc.width = vc.offsetWidth * devicePixelRatio;
   vc.height = vc.offsetHeight * devicePixelRatio;
   impCanvas.width = impCanvas.offsetWidth * 2;
   impCanvas.height = impCanvas.offsetHeight * 2;
 });
+
+// === UI: nav, scrollspy, reveal, toast, booking modal ===
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const nav = $('#nav'), toggle = $('.nav-toggle');
+  const setMenu = o => { nav.classList.toggle('open', o); toggle.setAttribute('aria-expanded', o); };
+  toggle.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+  $$('#nav ul a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 30), { passive: true });
+
+  const links = $$('#nav ul a');
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  $$('section[id]').forEach(s => spy.observe(s));
+
+  const rv = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target; el.classList.add('in'); rv.unobserve(el);
+    setTimeout(() => { el.classList.remove('reveal', 'in'); el.style.transitionDelay = ''; }, 1000);
+  }), { threshold: 0.15 });
+  $$('.section-title,.fleet-card,.step,.pricing-card,.impact-stat').forEach(el => {
+    el.classList.add('reveal');
+    el.style.transitionDelay = [...el.parentNode.children].indexOf(el) * 90 + 'ms';
+    rv.observe(el);
+  });
+
+  const toast = $('#toast'); let tt;
+  const showToast = m => { toast.textContent = m; toast.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('show'), 3200); };
+  window.showToast = showToast;
+
+  $$('[data-goto]').forEach(b => b.addEventListener('click', () => $(b.dataset.goto).scrollIntoView({ behavior: 'smooth' })));
+
+  const V = { bike: 6999, car: 24999, van: 45999 }, DISC = { 1: 0, 3: .05, 6: .1, 12: .15 };
+  const modal = $('#modal'), form = $('#book-form'), fv = $('#f-vehicle'), fm = $('#f-months'), fd = $('#f-date'), fn = $('#f-name'), fp = $('#f-phone'), ft = $('#f-total');
+  let last = null;
+  const fmt = n => 'Rs.' + n.toLocaleString('en-US');
+  const total = () => Math.round(V[fv.value] * fm.value * (1 - DISC[fm.value]));
+  const upd = () => { ft.textContent = fmt(total()); };
+  [fv, fm].forEach(el => el.addEventListener('change', upd));
+  const today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+  fd.min = fd.value = today.toISOString().slice(0, 10);
+
+  const open = v => {
+    last = document.activeElement;
+    if (v) fv.value = v;
+    $('#m-form-wrap').hidden = false; $('#m-done').hidden = true;
+    upd(); modal.classList.add('show'); modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden'; setTimeout(() => fv.focus(), 50);
+  };
+  const close = () => {
+    modal.classList.remove('show'); modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = ''; if (last) last.focus();
+  };
+  $$('[data-rent]').forEach(b => b.addEventListener('click', () => open(b.dataset.rent)));
+  $$('[data-close]').forEach(b => b.addEventListener('click', close));
+  modal.addEventListener('click', e => { if (e.target === modal) close(); });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') { close(); setMenu(false); }
+    if (e.key === 'Tab' && modal.classList.contains('show')) {
+      const f = $$('button:not([hidden]),input,select', modal).filter(x => x.offsetParent);
+      const a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    }
+  });
+
+  const err = (el, m) => { el.classList.toggle('bad', !!m); el.nextElementSibling.textContent = m || ''; return !m; };
+  [fn, fp].forEach(el => el.addEventListener('input', () => err(el, '')));
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const okN = err(fn, fn.value.trim().length >= 2 ? '' : 'Enter your full name');
+    const okP = err(fp, /^(\+92|0)3\d{2}-?\d{7}$/.test(fp.value.replace(/\s/g, '')) ? '' : 'Use format 03XX-XXXXXXX');
+    if (!okN || !okP) return;
+    const ref = 'ECO-' + Math.floor(10000 + Math.random() * 90000);
+    $('#m-summary').textContent = `${ref} · ${fv.options[fv.selectedIndex].text.split(' · ')[0]} · ${fm.value} mo · ${fd.value} · ${fmt(total())}`;
+    $('#m-form-wrap').hidden = true; $('#m-done').hidden = false;
+    showToast('Booking request received ✓');
+    form.reset(); fd.value = fd.min;
+  });
+})();
