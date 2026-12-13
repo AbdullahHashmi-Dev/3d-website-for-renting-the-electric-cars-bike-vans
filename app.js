@@ -13,7 +13,7 @@
     clear() { try { Object.keys(localStorage).filter(k => k.startsWith('ed_')).forEach(k => localStorage.removeItem(k)); } catch {} }
   };
   let users = store.get('users', []);
-  let lots = store.get('lots', null), bikes = store.get('bikes', null), rides = store.get('rides', []), rate = store.get('rate', { base: 50, perMin: 10 }), payments = store.get('payments', []);
+  let lots = store.get('lots', null), bikes = store.get('bikes', null), rides = store.get('rides', []), rate = store.get('rate', { base: 50, perMin: 10 }), payments = store.get('payments', []), alerts = store.get('alerts', []), rateLog = store.get('rateLog', []);
   const active = () => me && rides.filter(r => r.userId === me.id && r.status === 'Active').pop();
   const clock = t => new Date(t).toLocaleTimeString('en-GB');
   const unpaid = () => me && rides.find(r => r.userId === me.id && r.status === 'Unpaid');
@@ -150,6 +150,7 @@
       e.preventDefault();
       const email = inp('email').value.trim().toLowerCase(), acct = users.find(x => x.email === email);
       if (acct && acct.lockUntil > Date.now()) return showErr('Account locked for 10 minutes.', acct);   // VM-06 (FR-04)
+      if (acct && acct.status === 'Suspended') return showErr('Your account is suspended. Contact the admin.');   // VM-07 (FR-27)
       const h = await hash(inp('password').value);
       const u = users.find(x => x.email === email && x.passwordHash === h);
       if (!u) {
@@ -210,17 +211,14 @@
     show(`
     <div class="app-top sb"><span>Home</span><button class="app-out" id="out">Log out</button></div>
     <div class="app-user"><div><b>Hi, ${esc(me.name.split(' ')[0])}</b><small>${me.role} · ${esc(me.email)}</small></div><span class="app-badge">${me.status}</span></div>
-    ` + (admin ? `<div class="app-map"><span>Admin dashboard<small>added with FR-23 to FR-28</small></span></div>` : `
+    ` + (admin ? adminHome() : `
     ${ar ? `<button class="app-ride" data-go="ride"><span><b>Ride in progress</b><small>${esc(ar.bikeId)} · started ${clock(ar.startTime)} at ${esc(lots.find(l => l.id === ar.startLot).name)}</small></span><em>Open</em></button>` : ''}
     ${up ? `<div class="app-banner">Unpaid fare: Rs. ${up.fare}. Unlocking is blocked until it is paid.<button class="app-link" data-go="pay" type="button">Pay now</button></div>` : ''}
-    <div class="app-maphead"><b>Parking lots</b><small>${lots.length} lots · ${total} bikes available</small></div>
-    ${mapSvg()}
-    ${bikeSheet()}
+    ${nearHtml()}
     <button class="app-btn" data-go="scan">Scan QR to unlock</button>
     <button class="app-btn ghost" data-go="history">Ride history</button>
-    <div class="app-lots">${lots.map(l => { const n = avail(l.id); return `<button class="app-lot${selLot === l.id ? ' sel' : ''}" data-lot="${l.id}"><span><b>${esc(l.name)}</b><small>Capacity ${l.capacity}</small></span><em class="${n ? '' : 'zero'}">${n} available</em></button>`; }).join('')}</div>
-    <button class="app-link" id="tc14" type="button">${bikes.some(b => b.id === 'EB-111') ? 'Demo: restore battery levels' : 'Demo: test 14% / 15% / 16% in Lot B (TC-14)'}</button>
     ${up ? '' : '<button class="app-link" id="unp" type="button">Demo: add an unpaid fare (Rs. 180)</button>'}`), () => {
+      askLoc(); if ($('#nearmap')) drawNear();
       $('#out').onclick = () => { me = null; selLot = null; toast('Logged out'); go('welcome'); };
       const keep = fn => { const st = scr.scrollTop; fn(); go('home'); scr.scrollTop = st; };
       const unpBtn = $('#unp');
@@ -275,9 +273,10 @@
           if (!b) return fail('Bike not recognised. Scan the QR code on the bike.');                      // VM-09
           if (b.status !== 'Available' || b.battery < 15) return fail('This bike is not available.');     // VM-10
           if (unpaid()) return fail('Pay your pending fare first.');                                      // VM-12 (FR-11)
-          b.status = 'In use'; b.heldBy = me.id;
-          const t0 = Date.now(), L = lots.find(l => l.id === b.lotId);
-          rides.push({ id: rides.length + 1, userId: me.id, bikeId: b.id, startLot: b.lotId, endLot: null, startTime: t0, endTime: null, status: 'Active', pos: { x: L.x, y: L.y }, gps: [], skew: 0, lastPing: t0 }); store.set('rides', rides);   // FR-12 store.set('bikes', bikes);                                 // FR-09
+          const before = counts(), t0 = Date.now(), L = lots.find(l => l.id === b.lotId);
+          b.status = 'In use'; b.heldBy = me.id;                                                            // FR-09
+          rides.push({ id: rides.length + 1, userId: me.id, bikeId: b.id, startLot: b.lotId, endLot: null, startTime: t0, endTime: null, status: 'Active', base: rate.base, perMin: rate.perMin, pos: { x: L.x, y: L.y }, gps: [], skew: 0, lastPing: t0 });   // FR-12, FR-26
+          store.set('rides', rides); store.set('bikes', bikes); emptyCheck(before);                         // FR-28
           go('unlocked', b);
         }, 800);
       };
@@ -361,7 +360,7 @@
         clearInterval(moveTimer); clearInterval(rideTimer);
         r.endTime = vnow(r); r.endLot = lot.id;                                                    // FR-16
         r.minutes = Math.ceil((r.endTime - r.startTime) / 60000);                                  // FR-17: round up to the next minute
-        r.base = rate.base; r.perMin = rate.perMin; r.fare = r.base + r.minutes * r.perMin; r.status = 'Unpaid';
+        r.base = r.base ?? rate.base; r.perMin = r.perMin ?? rate.perMin; r.fare = r.base + r.minutes * r.perMin; r.status = 'Unpaid';
         const b = bikes.find(x => x.id === r.bikeId); b.status = 'Available'; b.lotId = lot.id; delete b.heldBy;
         store.set('rides', rides); store.set('bikes', bikes); go('ended', r);
       };
@@ -473,6 +472,192 @@
     });
   };
 
+  // ---- FR-23 to FR-28: admin ----
+  const counts = () => Object.fromEntries(lots.map(l => [l.id, avail(l.id)]));
+  const emptyCheck = before => lots.forEach(l => {                                       // FR-28: alert when a lot drops to 0 bikes
+    if ((before[l.id] || 0) > 0 && avail(l.id) === 0) {
+      alerts.push({ id: alerts.length + 1, lotId: l.id, lot: l.name, at: Date.now(), read: false }); store.set('alerts', alerts);
+      if (me && me.role === 'Admin') toast('Alert: ' + l.name + ' has 0 available bikes');
+    }
+  });
+  const today = () => new Date().toISOString().slice(0, 10);
+  const topbar = (to, title, extra = '<i></i>') => `<div class="app-top sb"><button class="app-back" data-go="${to}" aria-label="Back">←</button><span>${title}</span>${extra}</div>`;
+  const showErr2 = (box, m) => { box.textContent = m; box.hidden = false; };
+  const adminMap = () => mapSvg().replace('translate(170 170)"', 'translate(170 170)" display="none"');
+
+  const adminHome = () => {
+    const unread = alerts.filter(a => !a.read), last = unread[unread.length - 1];
+    return `
+    ${last ? `<button class="app-banner app-alertbtn" data-go="alerts" type="button">⚠ ${esc(last.lot)} has 0 available bikes${unread.length > 1 ? ` (+${unread.length - 1} more)` : ''}</button>` : ''}
+    <div class="app-maphead"><b>Lots overview</b><small>${lots.length} lots · ${bikes.length} bikes</small></div>
+    ${adminMap()}
+    ${bikeSheet()}
+    <div class="app-btns">
+      <button class="app-btn" data-go="adminBikes">Manage bikes</button><button class="app-btn" data-go="adminLots">Manage lots</button>
+      <button class="app-btn" data-go="fare">Fare settings</button><button class="app-btn" data-go="adminUsers">Student accounts</button>
+      <button class="app-btn ghost" data-go="alerts">Alerts${unread.length ? ` (${unread.length})` : ''}</button></div>`;
+  };
+
+  // FR-23 add bike, FR-24 maintenance
+  screens.adminBikes = () => {
+    const free = bikes.filter(b => b.status === 'Available').length;
+    show(topbar('home', 'Bikes', '<button class="app-out" data-go="addBike">+ Add bike</button>') + `
+    <p class="app-hint">${bikes.length} bikes · ${free} available. Mark the last available bike of a lot to raise the empty-lot alert.</p>
+    <div class="app-lots">${bikes.map(b => `<div class="app-brow"><div><b>${esc(b.id)}</b><small>${esc(lotName(b.lotId))} · ${b.battery}% · ${esc(b.qr)}</small></div><span class="app-badge${b.status === 'Available' ? '' : ' warn'}">${b.status}</span>${b.status === 'In use' ? '' : `<button class="app-mini" data-mt="${esc(b.id)}">${b.status === 'Available' ? 'Maintenance' : 'Back in service'}</button>`}</div>`).join('')}</div>`, () => {
+      scr.querySelectorAll('[data-mt]').forEach(btn => btn.onclick = () => {
+        const b = bikes.find(x => x.id === btn.dataset.mt), st = scr.scrollTop, before = counts();
+        b.status = b.status === 'Available' ? 'Under maintenance' : 'Available';                              // FR-24
+        store.set('bikes', bikes); toast(b.id + (b.status === 'Available' ? ' is back in service' : ' marked under maintenance')); emptyCheck(before);
+        go('adminBikes'); scr.scrollTop = st;
+      });
+    });
+  };
+  screens.addBike = () => show(topbar('adminBikes', 'Add bike') + `
+    <form id="ab" novalidate><div class="app-banner" id="ab-err" role="alert" hidden></div>
+      <label>Bike ID<input name="bid" maxlength="20" placeholder="EB-110"></label>
+      <label>QR code<input name="qr" maxlength="50" placeholder="QR-EB-110"></label>
+      <label>Assigned lot<select name="lot">${lots.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('')}</select></label>
+      <button class="app-btn" type="submit">Save bike</button></form>`, () => {
+    const f = $('#ab'), box = $('#ab-err'), el = k => f.elements[k];
+    f.addEventListener('input', () => { box.hidden = true; });
+    f.onsubmit = e => {
+      e.preventDefault();
+      const id = el('bid').value.trim(), qr = el('qr').value.trim();
+      if (!id || !qr) return showErr2(box, 'All fields are required.');
+      if (bikes.some(b => b.id.toLowerCase() === id.toLowerCase())) return showErr2(box, 'Bike ID already exists.');   // VM-15
+      if (bikes.some(b => b.qr.toLowerCase() === qr.toLowerCase())) return showErr2(box, 'QR code already in use.');
+      bikes.push({ id, qr, lotId: +el('lot').value, battery: 100, status: 'Available' }); store.set('bikes', bikes);   // FR-23
+      toast(id + ' added to ' + lotName(+el('lot').value)); go('adminBikes');
+    };
+  });
+
+  // FR-25 add parking lot (the boundary is drawn on the map)
+  screens.adminLots = () => show(topbar('home', 'Parking lots', '<button class="app-out" data-go="addLot">+ Add lot</button>') + `
+    ${adminMap()}
+    <div class="app-lots">${lots.map(l => `<div class="app-brow"><div><b>${esc(l.name)}</b><small>Capacity ${l.capacity} · ${avail(l.id)} available · ${polyOf(l).length} boundary points</small></div></div>`).join('')}</div>`);
+  screens.addLot = () => show(topbar('adminLots', 'Add lot') + `
+    <form id="al" novalidate><div class="app-banner" id="al-err" role="alert" hidden></div>
+      <label>Lot name<input name="name" maxlength="100" placeholder="Library Lot"></label>
+      <label>Capacity (bikes)<input name="cap" inputmode="numeric" placeholder="10"></label>
+      <p class="app-hint" id="al-pts"></p>
+      ${baseMap(`${lots.map(l => lotShape(l, false) + lotLabel(l)).join('')}<polygon id="draft" fill="rgba(255,184,48,.22)" stroke="#ffb830" stroke-width="2"/><g id="dots"></g>`, 'al-map', 'Tap the map to draw the lot boundary')}
+      <div class="m-row"><button class="app-btn ghost" type="button" id="undo">Undo point</button><button class="app-btn ghost" type="button" id="clr">Clear</button></div>
+      <button class="app-btn" type="submit">Save lot</button></form>`, () => {
+    const f = $('#al'), box = $('#al-err'), svg = $('#al-map'), el = k => f.elements[k];
+    let pts = [];
+    const draw = () => {
+      $('#draft').setAttribute('points', pts.map(p => p.join(',')).join(' '));
+      $('#dots').innerHTML = pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#ffb830"/><text x="${p[0] + 7}" y="${p[1] - 6}" font-size="10" fill="#ffb830" font-family="Space Mono,monospace">${i + 1}</text>`).join('');
+      $('#al-pts').textContent = pts.length + ' boundary point' + (pts.length === 1 ? '' : 's') + ' · tap the map to add (minimum 3)';
+    };
+    svg.addEventListener('click', e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(svg.getScreenCTM().inverse()); pts.push([Math.round(clamp(q.x, 4, 316)), Math.round(clamp(q.y, 4, 396))]); box.hidden = true; draw(); });
+    $('#undo').onclick = () => { pts.pop(); draw(); };
+    $('#clr').onclick = () => { pts = []; draw(); };
+    f.addEventListener('input', () => { box.hidden = true; });
+    f.onsubmit = e => {
+      e.preventDefault();
+      const name = el('name').value.trim(), cap = el('cap').value.trim();
+      if (!name || !cap) return showErr2(box, 'All fields are required.');
+      if (!/^\d+$/.test(cap) || +cap < 1) return showErr2(box, 'Capacity must be a whole number of 1 or more.');       // VM-16
+      if (lots.some(l => l.name.toLowerCase() === name.toLowerCase())) return showErr2(box, 'Lot name already exists.');
+      if (pts.length < 3) return showErr2(box, 'Tap at least 3 points on the map to draw the boundary.');
+      lots.push({ id: Math.max(0, ...lots.map(l => l.id)) + 1, name, capacity: +cap, x: Math.round(pts.reduce((t, p) => t + p[0], 0) / pts.length), y: Math.round(pts.reduce((t, p) => t + p[1], 0) / pts.length), poly: pts });   // FR-25
+      store.set('lots', lots); toast(name + ' added'); go('adminLots');
+    };
+    draw();
+  });
+
+  // FR-26 fare rates
+  screens.fare = () => show(topbar('home', 'Fare settings') + `
+    <dl class="app-rec"><dt>Base fee</dt><dd>Rs. ${rate.base}</dd><dt>Per minute</dt><dd>Rs. ${rate.perMin}</dd><dt>Example: 13 min</dt><dd class="app-total">Rs. ${+(rate.base + 13 * rate.perMin).toFixed(2)}</dd></dl>
+    <form id="fs" novalidate><div class="app-banner" id="fs-err" role="alert" hidden></div>
+      <label>New base fee (Rs.)<input name="base" inputmode="decimal" placeholder="60"></label>
+      <label>New rate per minute (Rs.)<input name="per" inputmode="decimal" placeholder="12"></label>
+      <button class="app-btn" type="submit">Save rates</button></form>
+    <p class="app-hint">New rates apply to rides that start after saving.</p>
+    <h3 class="app-h3">Rate history</h3>
+    <div class="app-lots">${rateLog.slice().reverse().map(h => `<div class="app-brow"><div><b>Rs. ${h.base} + Rs. ${h.perMin}/min</b><small>Effective ${h.date}</small></div></div>`).join('')}<div class="app-brow"><div><b>Rs. 50 + Rs. 10/min</b><small>Initial rate</small></div></div></div>`, () => {
+    const f = $('#fs'), box = $('#fs-err'), el = k => f.elements[k];
+    f.addEventListener('input', e => { e.target.classList.remove('bad'); box.hidden = true; });
+    f.onsubmit = e => {
+      e.preventDefault();
+      const b = Number(el('base').value), p = Number(el('per').value);
+      ['base', 'per'].forEach(k => el(k).classList.toggle('bad', !(Number(el(k).value) > 0)));
+      if (!(b > 0) || !(p > 0)) return showErr2(box, 'Enter a number greater than 0.');                           // VM-17
+      rate = { base: Math.round(b * 100) / 100, perMin: Math.round(p * 100) / 100 };
+      rateLog.push({ base: rate.base, perMin: rate.perMin, date: today() });
+      store.set('rate', rate); store.set('rateLog', rateLog); toast('New fare rates saved'); go('fare');         // FR-26
+    };
+  });
+
+  // FR-27 suspend student accounts
+  screens.adminUsers = () => {
+    const st = users.filter(u => u.role === 'Student');
+    show(topbar('home', 'Students') + `<p class="app-hint">${st.length} student account${st.length === 1 ? '' : 's'}. Suspended students cannot log in.</p>
+    <div class="app-lots">${st.map(u => `<div class="app-brow"><div><b>${esc(u.name)}</b><small>${esc(u.email)}</small></div><span class="app-badge${u.status === 'Active' ? '' : ' warn'}">${u.status}</span><button class="app-mini" data-su="${users.indexOf(u)}">${u.status === 'Active' ? 'Suspend' : 'Reactivate'}</button></div>`).join('')}</div>`, () => {
+      scr.querySelectorAll('[data-su]').forEach(btn => btn.onclick = () => {
+        const u = users[+btn.dataset.su], st2 = scr.scrollTop;
+        u.status = u.status === 'Active' ? 'Suspended' : 'Active'; store.set('users', users);                  // FR-27
+        toast(u.name + (u.status === 'Suspended' ? ' suspended' : ' reactivated')); go('adminUsers'); scr.scrollTop = st2;
+      });
+    });
+  };
+
+  // FR-28 empty-lot alerts
+  screens.alerts = () => {
+    const list = alerts.slice().reverse();
+    alerts.forEach(a => { a.read = true; }); store.set('alerts', alerts);
+    show(topbar('home', 'Alerts', list.length ? '<button class="app-out" id="clr-al">Clear all</button>' : '<i></i>') + (list.length
+      ? `<div class="app-lots">${list.map(a => `<div class="app-brow"><div><b>${esc(a.lot)} has 0 available bikes</b><small>${when(a.at)}</small></div><span class="app-badge warn">Empty</span></div>`).join('')}</div>`
+      : '<p class="app-hint">No alerts. You will be notified when a lot has 0 available bikes.</p>'), () => {
+      const c = $('#clr-al'); if (c) c.onclick = () => { alerts = []; store.set('alerts', alerts); go('alerts'); };
+    });
+  };
+
+  // ---- student home: real map, your location, bikes near you (presentation only) ----
+  let userLoc = { lat: 31.5204, lng: 74.3587, real: false }, locTried = false, homeMap, leafletReady;   // default: central Lahore
+  const askLoc = () => {
+    if (locTried || !navigator.geolocation) return; locTried = true;
+    navigator.geolocation.getCurrentPosition(p => { userLoc = { lat: p.coords.latitude, lng: p.coords.longitude, real: true }; if ($('#nearmap')) go('home'); }, () => {}, { timeout: 8000 });
+  };
+  const loadLeaflet = () => leafletReady || (leafletReady = new Promise((res, rej) => {
+    if (window.L) return res(window.L);
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(css);
+    const js = document.createElement('script'); js.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; js.onload = () => res(window.L); js.onerror = rej; document.head.appendChild(js);
+  }));
+  const near = () => {                    // demo bikes are placed around the user, then sorted by distance
+    const u = userLoc, rad = Math.PI / 180;
+    const list = bikes.filter(b => b.status === 'Available' && b.battery >= 15).map((b, i) => {
+      const d = 90 + (i * 137) % 380, a = (i * 61) % 360 * rad;
+      return { b, d: Math.round(d / 10) * 10, lat: u.lat + d * Math.cos(a) / 111320, lng: u.lng + d * Math.sin(a) / (111320 * Math.cos(u.lat * rad)) };
+    });
+    return list.sort((x, y) => x.d - y.d);
+  };
+  const nearHtml = () => {
+    const list = near(), n = list[0];
+    return `<div class="app-maphead"><b>Bikes near you</b><small>${userLoc.real ? 'Your location' : 'Demo location · Lahore'}</small></div>
+    <div class="near-map" id="nearmap"></div>` + (n ? `
+    <div class="near-card"><span class="near-tag">Nearest bike</span><b>${esc(n.b.id)}</b>
+      <div class="near-meta"><span>${n.d} m</span><span>${Math.ceil(n.d / 80)} min walk</span><span>${n.b.battery}% battery</span></div><small>Parked at ${esc(lotName(n.b.lotId))}</small></div>
+    ${list.slice(1, 3).map(x => `<div class="near-row"><b>${esc(x.b.id)}</b><small>${esc(lotName(x.b.lotId))}</small><span>${x.d} m · ${x.b.battery}%</span></div>`).join('')}`
+      : '<p class="app-hint">No bikes available near you right now.</p>');
+  };
+  const drawNear = async () => {
+    const el = $('#nearmap'), list = near(), u = userLoc;
+    try {
+      const L = await loadLeaflet(); if (!$('#nearmap')) return;
+      try { homeMap && homeMap.remove(); } catch {}
+      homeMap = L.map($('#nearmap'), { scrollWheelZoom: false }).setView([u.lat, u.lng], 16);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(homeMap);
+      L.circle([u.lat, u.lng], { radius: 70, color: '#3b82f6', weight: 1, fillOpacity: .12, interactive: false }).addTo(homeMap);
+      L.marker([u.lat, u.lng], { interactive: false, keyboard: false, icon: L.divIcon({ className: '', html: '<div class="you-dot"></div>', iconSize: [20, 20] }) }).addTo(homeMap);
+      list.forEach((x, i) => L.marker([x.lat, x.lng], { interactive: false, keyboard: false, icon: L.divIcon({ className: '', html: `<div class="bk-pin${i ? '' : ' near'}">${x.b.battery}</div>`, iconSize: [30, 30] }) }).addTo(homeMap));
+      if (list[0]) L.polyline([[u.lat, u.lng], [list[0].lat, list[0].lng]], { color: '#ffb830', weight: 2, dashArray: '4 6', interactive: false }).addTo(homeMap);
+      homeMap.fitBounds(L.latLngBounds([[u.lat, u.lng]].concat(list.slice(0, 3).map(x => [x.lat, x.lng]))).pad(.3), { maxZoom: 17 });
+      setTimeout(() => homeMap && homeMap.invalidateSize(), 60);
+    } catch { if (el) el.innerHTML = '<p class="app-hint">The map could not load. Check your internet connection.</p>'; }
+  };
+
   // ---- overlay, requirement list, reset ----
   let last;
   const open = async () => { last = document.activeElement; root.classList.add('show'); root.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; await ensureAdmin(); (me ? go('home') : go('welcome')); };
@@ -482,5 +667,5 @@
     else if (e.target.closest('[data-appclose]')) close();
   });
   addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('show')) close(); });
-  $('#app-reset').onclick = () => { store.clear(); users = []; rides = []; payments = []; rate = { base: 50, perMin: 10 }; lots = bikes = null; me = null; ensureAdmin(); toast('Demo data cleared'); go('welcome'); };
+  $('#app-reset').onclick = () => { store.clear(); users = []; rides = []; payments = []; alerts = []; rateLog = []; rate = { base: 50, perMin: 10 }; lots = bikes = null; me = null; ensureAdmin(); toast('Demo data cleared'); go('welcome'); };
 })();

@@ -151,3 +151,33 @@
 .app-hrow small { color: var(--muted); font-size: .68rem; }
 .app-hr { display: flex; flex-direction: column; align-items: flex-end; gap: .3rem; }
 .app-hr strong { font: 700 .82rem 'Space Mono', monospace; }
+
+/* admin */
+.app-brow { display: flex; align-items: center; gap: .6rem; padding: .7rem .9rem; background: var(--card-bg); border: 1px solid var(--border); border-radius: 2px; }
+.app-brow > div { flex: 1; min-width: 0; }
+.app-brow b { display: block; font-size: .9rem; word-break: break-word; }
+.app-brow small { color: var(--muted); font-size: .68rem; word-break: break-all; }
+.app-mini { background: none; border: 1px solid var(--border); color: var(--text); padding: .35rem .6rem; border-radius: 2px; font: 700 .6rem 'Space Mono', monospace; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; transition: .3s; }
+.app-mini:hover { border-color: var(--amber); color: var(--amber); }
+button.app-alertbtn { width: 100%; text-align: left; font: 700 .8rem 'DM Sans', sans-serif; }
+.app-top i { width: 36px; }
+
+/* student home: real map + nearest bikes */
+.near-map { height: 300px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; isolation: isolate; background: #0a1510; }
+.near-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.55); }
+.near-map .leaflet-control-attribution { font-size: 9px; background: rgba(6,16,11,.75); color: #8fb3a0; }
+.near-map .leaflet-control-attribution a { color: #8fb3a0; }
+.near-map .leaflet-bar a { background: #08140e; color: var(--green); border-color: var(--border); }
+.you-dot { width: 18px; height: 18px; border-radius: 50%; background: #3b82f6; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(59,130,246,.25); }
+.bk-pin { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #06100b; border: 2px solid #1aff8c; color: #1aff8c; font: 700 10px 'Space Mono', monospace; }
+.bk-pin.near { border-color: #ffb830; color: #ffb830; animation: ring 1.6s ease-out infinite; }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(255,184,48,.6); } 100% { box-shadow: 0 0 0 14px rgba(255,184,48,0); } }
+.near-card { padding: .9rem 1rem; background: rgba(255,184,48,.07); border: 1px solid rgba(255,184,48,.45); border-radius: 2px; }
+.near-tag { display: block; color: var(--amber); font: 700 .6rem 'Space Mono', monospace; text-transform: uppercase; letter-spacing: .1em; }
+.near-card b { display: block; font: 400 1.9rem 'Bebas Neue', sans-serif; letter-spacing: .05em; }
+.near-meta { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font: 700 .72rem 'Space Mono', monospace; color: var(--green); }
+.near-card small { color: var(--muted); font-size: .72rem; }
+.near-row { display: flex; align-items: center; gap: .7rem; padding: .55rem .9rem; border: 1px solid var(--border); border-radius: 2px; }
+.near-row b { font: 700 .8rem 'Space Mono', monospace; }
+.near-row small { flex: 1; color: var(--muted); font-size: .7rem; }
+.near-row span { font: .7rem 'Space Mono', monospace; color: var(--green); }
